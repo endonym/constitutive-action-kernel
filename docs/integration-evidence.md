@@ -1,14 +1,18 @@
 # Integration evidence for v1
 
-This document links implemented behaviour to the examples and tests that exercise it. It covers the task-board example and the Activity Field Container's persistent host (TGC-Demo) with a local mock adapter.
+This document links implemented behaviour to the examples and tests that exercise it. It covers the two task-board examples and the Activity Field Container's persistent host (TGC-Demo) with a local mock adapter.
 
 ## Task-board example
 
 The [v1 task-reassignment example](../examples/v1_task_reassignment.rs) uses an in-memory board and a host-owned adapter. It exercises exact-effect binding, a response attributed to Bob for particular terms, rejection of an altered recipient, a saved receipt on replay, and effective withdrawal before dispatch. Attributed identity and verification assertions are supplied by the demonstration host; its replay map is in memory.
 
+The [v1 authority-sources example](../examples/v1_authority_sources.rs) runs the same board under two gate profiles: one where the manager's signature alone changes an assignment, and one that also requires the assignee's acceptance of the exact terms. The manager's signature is asserted by name and not verified, and responses are attributed by name. The same demonstration host marks its own evidence verified.
+
+Both examples print what their host simulates after the run, and carry the same list in the `simulated` field of their `--demo-json` transcripts.
+
 ## TGC-Demo: authority, storage and recovery
 
-The [Activity Container demonstration](https://thegenerativecommons.org/settlement/activity-container.html) uses the kernel for participant commitments, scoped delegation, separately authorised exceptions, interpretation changes and independent recipient decisions. Its host persists the exact intent, evidence, reservation and receipt. A separately persisted mock adapter compares the admitted effect and records it under the original replay identity. Identity and standing use simulated Proof of Honesty; all financial records and approvals are synthetic.
+The [Activity Container demonstration](https://thegenerativecommons.org/delegated-authority/activity-container.html) uses the kernel for participant commitments, scoped delegation, separately authorised exceptions, interpretation changes and independent recipient decisions. Its host persists the exact intent, evidence, reservation and receipt. A separately persisted mock adapter compares the admitted effect and records it under the original replay identity. Identity and standing use simulated Proof of Honesty; all financial records and approvals are synthetic.
 
 The TGC-Demo repository supplies executable evidence on that path:
 

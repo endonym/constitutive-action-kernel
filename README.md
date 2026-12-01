@@ -62,7 +62,7 @@ The first example locates an assignment's authority in the assignee's commitment
 cargo run --locked --example v1_authority_sources
 ```
 
-Bob holds task-7 at revision 4, due 2026-12-01. Charlie manages the board and signs every proposal. Two separate runs start from that state and differ only in the host's gate profile. Under manager control, the profile requires Charlie's signature and a current task. Under commitment, it also requires acceptance from the person the change binds, for the exact terms they would bear: who holds the task and its deadline. The kernel API calls that commitment an acceptance.
+Bob holds task-7 at revision 4, due 2026-12-01. Charlie manages the board, and every proposal carries his signature, which the demonstration host asserts by name. Two separate runs start from that state and differ only in the host's gate profile. Under manager control, the profile requires Charlie's signature and a current task. Under commitment, it also requires acceptance from the person the change binds, for the exact terms they would bear: who holds the task and its deadline. The kernel API calls that commitment an acceptance.
 
 ```text
 1. Manager control: Charlie moves task-7 to Carol: Permitted
@@ -80,11 +80,11 @@ Bob holds task-7 at revision 4, due 2026-12-01. Charlie manages the board and si
 | Charlie brings the deadline forward to 2026-11-24 | Takes effect on his signature alone at revision 6. The host does not record a response from Carol, because the profile has no place for one. | Held: Carol's acceptance covered terms due 2026-12-01. Her refusal makes the change `Prevented`, and the accepted terms stand. |
 | Charlie proposes 2026-11-28 instead | — | Carol accepts this variation; the adapter applies it at revision 6. |
 
-Both runs use the same kernel, signer and adapter. `--demo-json` prints the same steps as a transcript.
+Both runs use the same kernel, asserted signer and adapter. `--demo-json` prints the same steps as a transcript.
 
 ### Demonstration setup
 
-The demonstration uses attributed identity and evidence assertions with an in-memory replay map, making the decision path visible. A deployed host authenticates those inputs and provides durable reservation, recovery and capability isolation. The [host integration guide](docs/host-integration.md) specifies the operating protocol.
+Both examples run on an in-memory demonstration host that asserts what a deployed host would check, so the decision path stays visible. It names participants without authenticating them, attributes responses by name, asserts Charlie's signature without verifying it, marks its own evidence verified, and keeps its replay map in memory. Each example prints this list after its run, and its `--demo-json` transcript carries it in a `simulated` field. A deployed host authenticates those inputs and provides durable reservation, recovery and capability isolation. The [host integration guide](docs/host-integration.md) specifies the operating protocol.
 
 Import the API as `constitutive_action::v1`. After running the example, follow the [host integration guide](docs/host-integration.md), then [test your integration](docs/host-conformance.md). Use the [contract](docs/contract.md) and [threat model](docs/threat-model.md) as references.
 
@@ -114,6 +114,6 @@ This runs the kernel tests, wire fixtures, host-conformance tests and both examp
 
 ## Distribution
 
-The source is available from this checkout. TGC-Demo vendors a fingerprinted source snapshot. The `tgc-demo-kernel-v1` tag identifies the original demo baseline, not a versioned package release. The current evaluated demo includes later reviewed fixes not covered by that tag; the demo's source fingerprints identify its vendored working tree. See the [demo's evaluation evidence](https://thegenerativecommons.org/settlement/evaluate.html). No versioned package release has been published to a registry.
+The source is available from this checkout. TGC-Demo vendors a fingerprinted source snapshot. The `tgc-demo-kernel-v1` tag identifies the original demo baseline, not a versioned package release. The current evaluated demo includes later reviewed fixes not covered by that tag; the demo's source fingerprints identify its vendored working tree. See the [demo's evaluation evidence](https://thegenerativecommons.org/delegated-authority/evaluate.html). No versioned package release has been published to a registry.
 
 The source is licensed under the [Generative Commons License (GCL–0.x)](LICENSE). [∀ — Kernel Manifest](MANIFEST.md) describes this repository's control boundary; an operating host needs its own deployment-specific disclosure. `publish = false` disables publication to a Rust package registry; it does not restrict source distribution under the licence.

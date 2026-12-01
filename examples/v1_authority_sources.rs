@@ -1,6 +1,7 @@
 //! Two sources of authority over the same task board.
 //!
-//! Charlie manages the board and signs every proposal in this example. The two
+//! Charlie manages the board, and every proposal carries his signature, which
+//! this demonstration host asserts by name. The two
 //! runs differ only in the host's gate profile, which records where an
 //! assignment's authority comes from:
 //!
@@ -27,6 +28,17 @@ use constitutive_action::v1::{
 };
 use serde::Serialize;
 use std::collections::HashMap;
+
+/// What this in-memory demonstration host asserts instead of checking. A
+/// deployed host authenticates each of these. Printed after the run and carried
+/// in the `--demo-json` transcript, so copies of the transcript keep it.
+const SIMULATED: &[&str] = &[
+    "identity: participants are named, not authenticated",
+    "signatures: Charlie's signature is asserted by name, not verified",
+    "responses: Carol's acceptances and refusals are attributed by name",
+    "evidence verification: the host marks its own evidence verified",
+    "storage: board state and receipts are kept in memory",
+];
 
 const MANAGER: &str = "Charlie";
 const AUTHORITY_ID: &str = "charlie-board-role";
@@ -190,7 +202,7 @@ impl HostState {
             subject_id: subject.into(),
             issuer_id: "example-host".into(),
             content_sha256: sha256_hex(contents.as_bytes()),
-            verifier_id: Some("example-host-verifier".into()),
+            verifier_id: Some("example-host-asserts-by-name".into()),
             verification: VerificationStatus::Verified,
             observed_at_sequence: self.sequence,
             valid_through_sequence: self.sequence,
@@ -224,7 +236,7 @@ impl HostState {
                 &action,
                 "signature-witness",
                 &proposal.signed_by,
-                "signature:verified",
+                "signature:asserted",
             ),
             self.evidence(
                 &action,
@@ -494,6 +506,7 @@ struct DemoTranscript {
     wire_version: u16,
     title: &'static str,
     host_kind: &'static str,
+    simulated: &'static [&'static str],
     source: &'static str,
     command: &'static str,
     steps: Vec<DemoStep>,
@@ -573,7 +586,7 @@ fn demonstration() -> DemoTranscript {
         &mut committed, &move_b, None, DecisionRequired,
         "commitment-move-held",
         "Commitment: the same signed move is held",
-        "Separate run from the same starting board. Charlie signs the same move, and the signature and task checks pass. The profile also requires Carol's acceptance of the terms she would bear: task-7, due 2026-12-01. Without it the decision is DecisionRequired and the board stays with Bob at revision 4.",
+        "Separate run from the same starting board. Charlie signs the same move, and the asserted signature and the task check pass. The profile also requires Carol's acceptance of the terms she would bear: task-7, due 2026-12-01. Without it the decision is DecisionRequired and the board stays with Bob at revision 4.",
     );
     steps.step(
         &mut committed, &move_b, Some(("Carol", true)), Permitted,
@@ -609,6 +622,7 @@ fn demonstration() -> DemoTranscript {
         wire_version: SCHEMA_VERSION,
         title: "Two sources of authority over the same task",
         host_kind: "in-memory demonstration host",
+        simulated: SIMULATED,
         source: "examples/v1_authority_sources.rs",
         command: "cargo run --locked --example v1_authority_sources -- --demo-json",
         steps: steps.0,
@@ -646,13 +660,41 @@ fn main() {
         println!();
     }
     println!(
-        "Both runs use the same kernel, signer and adapter. Only the host's gate profile differs: whether the person bound by a change must accept its exact terms."
+        "Both runs use the same kernel, asserted signer and adapter. Only the host's gate profile differs: whether the person bound by a change must accept its exact terms."
     );
+    print_simulated(transcript.simulated);
+}
+
+fn print_simulated(simulated: &[&str]) {
+    println!(
+        "\nSimulated by this in-memory demonstration host; a deployed host authenticates these:"
+    );
+    for item in simulated {
+        println!("- {item}");
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn transcript_discloses_what_the_demonstration_simulates() {
+        let transcript = demonstration();
+        assert!(!transcript.simulated.is_empty());
+        assert!(
+            transcript
+                .simulated
+                .iter()
+                .all(|item| !item.trim().is_empty())
+        );
+        assert!(
+            transcript
+                .simulated
+                .iter()
+                .any(|item| item.starts_with("signatures:"))
+        );
+    }
 
     #[test]
     fn manager_signature_alone_moves_and_redates_the_task() {

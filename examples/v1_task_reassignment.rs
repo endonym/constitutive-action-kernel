@@ -17,6 +17,16 @@ use constitutive_action::v1::{
 use serde::Serialize;
 use std::collections::HashMap;
 
+/// What this in-memory demonstration host asserts instead of checking. A
+/// deployed host authenticates each of these. Printed after the run and carried
+/// in the `--demo-json` transcript, so copies of the transcript keep it.
+const SIMULATED: &[&str] = &[
+    "identity: participants are named, not authenticated",
+    "responses: Bob's acceptance is attributed by name",
+    "evidence verification: the host marks its own evidence verified",
+    "storage: the replay map and receipts are kept in memory, not across restarts",
+];
+
 #[derive(Clone, Serialize)]
 struct Reassignment {
     proposal_id: String,
@@ -121,7 +131,7 @@ impl HostState {
             subject_id: subject.into(),
             issuer_id: "example-host".into(),
             content_sha256: sha256_hex(contents.as_bytes()),
-            verifier_id: Some("example-host-verifier".into()),
+            verifier_id: Some("example-host-asserts-by-name".into()),
             verification: VerificationStatus::Verified,
             observed_at_sequence: self.sequence,
             valid_through_sequence: self.sequence,
@@ -422,6 +432,7 @@ struct DemoTranscript {
     wire_version: u16,
     title: &'static str,
     host_kind: &'static str,
+    simulated: &'static [&'static str],
     source: &'static str,
     command: &'static str,
     steps: Vec<DemoStep>,
@@ -588,6 +599,7 @@ fn demonstration() -> DemoTranscript {
         wire_version: SCHEMA_VERSION,
         title: "Keep permission attached to the exact action",
         host_kind: "in-memory demonstration host",
+        simulated: SIMULATED,
         source: "examples/v1_task_reassignment.rs",
         command: "cargo run --locked --example v1_task_reassignment -- --demo-json",
         steps,
@@ -625,14 +637,33 @@ fn main() {
         }
         println!();
     }
+    print_simulated(transcript.simulated);
+}
+
+fn print_simulated(simulated: &[&str]) {
     println!(
-        "The demonstration host supplies attributed verification and acceptance, then the adapter executes. Deployed hosts authenticate participants and persist replay protection across restarts."
+        "Simulated by this in-memory demonstration host; a deployed host authenticates these:"
     );
+    for item in simulated {
+        println!("- {item}");
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn transcript_discloses_what_the_demonstration_simulates() {
+        let transcript = demonstration();
+        assert!(!transcript.simulated.is_empty());
+        assert!(
+            transcript
+                .simulated
+                .iter()
+                .all(|item| !item.trim().is_empty())
+        );
+    }
 
     #[test]
     fn no_acceptance_cannot_reassign() {

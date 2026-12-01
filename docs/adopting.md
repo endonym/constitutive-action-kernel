@@ -40,7 +40,7 @@ The Kernel checks the structural consistency of the records it is given. Your ap
 
 - **Nothing consequential is mediated.** The Kernel's guarantee concerns effects performed through a controlled adapter. Read-only queries and reversible, low-stakes actions rarely justify a durable decision per action.
 - **The agent must hold the credentials.** If the effectful capability cannot be isolated behind a host-controlled adapter, the central guarantee does not hold.
-- **You cannot persist durably.** Reservation, recovery and later verification depend on stored intents, decisions and receipts. A host that cannot keep them can use the Kernel only as an advisory check.
+- **You cannot persist durably.** Reservation, recovery and later verification depend on stored intents, decisions and receipts. A host that cannot keep them can use the Kernel only to advise; it then gates nothing.
 - **No one else needs to verify the decision.** If one party sets the rules, executes the action and is the only one who will ever ask what happened, a conventional authorisation layer may be enough.
 
 ## What the Kernel leaves outside
