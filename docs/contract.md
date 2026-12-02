@@ -147,7 +147,7 @@ The host fulfils these obligations. Adapter isolation, integration tests and ope
 
 The crate is at `0.1.0`. During the `0.x` series, minor releases may change Rust source or serialised compatibility; patch releases preserve it. This compatibility policy is separate from the kernel's four decision meanings and from the evolving activities built on it. `constitutive_action::v1` is the action API. Fingerprint domain strings remain stable to preserve recorded bindings. Each persisted or exchanged contract envelope identifies its schema version independently of the crate version. Readers deny authority for unsupported required fields or versions. Golden encoding/fingerprint fixtures and compatibility tests let a host pin, migrate and verify published records.
 
-Consumers pin the current source revision, and later an immutable tagged release, while mapping their domain records into the common contract. The task-board example and TGC-Demo exercise different effect profiles; further integrations supply their own controlled adapters and authoritative state. Source distribution and package metadata use the [Generative Commons License (GCL–0.x)](../LICENSE).
+Consumers pin the current source revision, and later an immutable tagged release, while mapping their domain records into the common contract. The task-board example and TGC-Demo exercise different effect profiles; further integrations supply their own controlled adapters and authoritative state. Source distribution and package metadata use the [MIT License](../LICENSE).
 
 ## Required conformance scenarios
 

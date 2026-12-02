@@ -1,6 +1,6 @@
 # Integration evidence for v1
 
-This document links implemented behaviour to the examples and tests that exercise it. It covers the two task-board examples and the Activity Field Container's persistent host (TGC-Demo) with a local mock adapter.
+This document links implemented behaviour to the examples and tests that exercise it. It covers the two task-board examples, the signed-booking example and the Activity Field Container's persistent host (TGC-Demo) with a local mock adapter.
 
 ## Task-board example
 
@@ -8,7 +8,9 @@ The [v1 task-reassignment example](../examples/v1_task_reassignment.rs) uses an 
 
 The [v1 authority-sources example](../examples/v1_authority_sources.rs) runs the same board under two gate profiles: one where the manager's signature alone changes an assignment, and one that also requires the assignee's acceptance of the exact terms. The manager's signature is asserted by name and not verified, and responses are attributed by name. The same demonstration host marks its own evidence verified.
 
-Both examples print what their host simulates after the run, and carry the same list in the `simulated` field of their `--demo-json` transcripts.
+The [v1 signed-booking example](../examples/v1_signed_booking.rs) runs a hotel booking between named parties. Each hotel's desk verifies the Ed25519 signatures on the guest's terms, the hotel's terms and the guest's answer against a directory of public keys. Its tests cover forged and malformed signatures, terms altered after signing, an answer signed for a different price, a hotel that has not committed to the guest's terms, and a card that cannot pay. The directory and the card are asserted, the signing keys are fixed in the source, and the desks share no records.
+
+All three examples print what their host simulates after the run, and carry the same list in the `simulated` field of their `--demo-json` transcripts.
 
 ## TGC-Demo: authority, storage and recovery
 

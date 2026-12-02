@@ -82,9 +82,31 @@ Bob holds task-7 at revision 4, due 2026-12-01. Charlie manages the board, and e
 
 Both runs use the same kernel, asserted signer and adapter. `--demo-json` prints the same steps as a transcript.
 
+### Named parties and ordinary signatures
+
+The task-board examples name their participants without authenticating them. A third example checks the names. It needs no anonymous credentials, Proof of Honesty or Rulebooks: a directory says which public key belongs to whom, and the host verifies each Ed25519 signature against it.
+
+```sh
+cargo run --locked --example v1_signed_booking
+```
+
+Alice wants two nights in Lisbon, with free cancellation, and to be asked above €200 a night. She signs those terms once, and her agent carries them to each hotel. Each hotel signs its own terms, commits to Alice's, and checks both at its own desk before a booking takes effect.
+
+```text
+1. Hotel A, €180, free cancellation: Permitted
+2. Hotel B, €220, free cancellation: DecisionRequired
+3. The agent says yes in Alice's name: DecisionRequired
+4. Alice says yes to €220: Permitted
+5. Hotel B raises the price to €240: DecisionRequired
+6. Hotel C, €150, non-refundable: Prevented
+7. A €900 suite, on altered terms: Indeterminate
+```
+
+The agent holds no key of Alice's, so it can carry her terms but cannot change them or answer for her. Her yes to €220 does not cover €240. The hotels are alternatives, each shown in a separate run: their desks share no records, so a limit across bookings is outside this example. `--demo-json` prints the same steps with the public keys and signatures.
+
 ### Demonstration setup
 
-Both examples run on an in-memory demonstration host that asserts what a deployed host would check, so the decision path stays visible. It names participants without authenticating them, attributes responses by name, asserts Charlie's signature without verifying it, marks its own evidence verified, and keeps its replay map in memory. Each example prints this list after its run, and its `--demo-json` transcript carries it in a `simulated` field. A deployed host authenticates those inputs and provides durable reservation, recovery and capability isolation. The [host integration guide](docs/host-integration.md) specifies the operating protocol.
+The two task-board examples run on an in-memory demonstration host that asserts what a deployed host would check, so the decision path stays visible. It names participants without authenticating them, attributes responses by name, asserts Charlie's signature without verifying it, marks its own evidence verified, and keeps its replay map in memory. The signed-booking example verifies signatures, and asserts the directory, the card and the storage. Each example prints this list after its run, and its `--demo-json` transcript carries it in a `simulated` field. A deployed host authenticates those inputs and provides durable reservation, recovery and capability isolation. The [host integration guide](docs/host-integration.md) specifies the operating protocol.
 
 Import the API as `constitutive_action::v1`. After running the example, follow the [host integration guide](docs/host-integration.md), then [test your integration](docs/host-conformance.md). Use the [contract](docs/contract.md) and [threat model](docs/threat-model.md) as references.
 
@@ -100,7 +122,7 @@ The action boundary does not require Proof of Honesty or Rulebooks. A host can u
 
 At `0.1.0`, the [v1 API](src/v1.rs) records the exact proposed operation, the conditions to check, the evidence used and the required consent. It distinguishes a request to revoke authority from a revocation that has taken effect, and checks that decisions and receipts refer to the same action. A profile must list required conditions or explicitly allow an open policy. Your application authenticates and verifies inputs, durably reserves each execution attempt and checks the outcome against the adapter or external service.
 
-The [host integration guide](docs/host-integration.md) maps the API to persistence, adapter and recovery responsibilities. The [task-reassignment example](examples/v1_task_reassignment.rs) illustrates the API with an in-memory host; the [authority-sources example](examples/v1_authority_sources.rs) runs the same task under manager control and under commitment.
+The [host integration guide](docs/host-integration.md) maps the API to persistence, adapter and recovery responsibilities. The [task-reassignment example](examples/v1_task_reassignment.rs) illustrates the API with an in-memory host; the [authority-sources example](examples/v1_authority_sources.rs) runs the same task under manager control and under commitment; the [signed-booking example](examples/v1_signed_booking.rs) verifies named parties' signatures on their terms and answers.
 
 Rust hosts run the [host conformance probe](docs/host-conformance.md) against their own persistence and adapter path. Alongside the in-memory reference, [integration evidence](docs/integration-evidence.md) covers the durable local mock-effect host of the Activity Field Container (TGC-Demo), including process-crash recovery.
 
@@ -110,10 +132,10 @@ Rust hosts run the [host conformance probe](docs/host-conformance.md) against th
 cargo test --locked --all-targets
 ```
 
-This runs the kernel tests, wire fixtures, host-conformance tests and both examples' tests. `cargo test --locked --all-targets --offline` works once the pinned dependencies are cached. The repository tracks `Cargo.lock` to reproduce its examples and tests; consumers resolve this library through their own lockfiles.
+This runs the kernel tests, wire fixtures, host-conformance tests and the examples' tests. `cargo test --locked --all-targets --offline` works once the pinned dependencies are cached. The repository tracks `Cargo.lock` to reproduce its examples and tests; consumers resolve this library through their own lockfiles.
 
 ## Distribution
 
 The source is available from this checkout. TGC-Demo vendors a fingerprinted source snapshot. The `tgc-demo-kernel-v1` tag identifies the original demo baseline, not a versioned package release. The current evaluated demo includes later reviewed fixes not covered by that tag; the demo's source fingerprints identify its vendored working tree. See the [demo's evaluation evidence](https://thegenerativecommons.org/delegated-authority/evaluate.html). No versioned package release has been published to a registry.
 
-The source is licensed under the [Generative Commons License (GCL–0.x)](LICENSE). [∀ — Kernel Manifest](MANIFEST.md) describes this repository's control boundary; an operating host needs its own deployment-specific disclosure. `publish = false` disables publication to a Rust package registry; it does not restrict source distribution under the licence.
+The source is licensed under the [MIT License](LICENSE). [∀ — Kernel Manifest](MANIFEST.md) describes this repository's control boundary. The licence does not require an operating host to publish its own, but the parties to an activity can, by committing only to hosts that do. `publish = false` disables publication to a Rust package registry; it does not restrict source distribution under the licence.
